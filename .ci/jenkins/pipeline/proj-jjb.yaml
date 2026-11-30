@@ -1115,7 +1115,7 @@
       each on the default base image and on the PyTorch release image, all with
       <code>UPDATE_LATEST=true</code><br/>
       • <i>Do NOT edit this job through the Jenkins GUI &mdash; managed by Jenkins Job Builder.</i>
-    concurrent: false    # Overlapping runs would double-trigger the same builds
+    concurrent: true     # A containers run can still be waiting on its builds when the wheels cron fires
     sandbox: true
     triggers:
       - parameterized-timer:
@@ -1137,7 +1137,7 @@
       - string:
           name: "MAIL_TO"
           default: "nixl-ci-alerts@exchange.nvidia.com"
-          description: "Recipient(s) for the failure report. Mail is sent only when the launcher itself fails to trigger."
+          description: "Recipient(s) for the failure report, sent only when a triggered build is not green. A wheels run passes it to nixl-build-wheel, which mails its own failure; containers runs get one consolidated report (container builds still send their own result mail)."
       - string:
           name: "ci_refspec"
           default: "{jjb_branch}"
